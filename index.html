@@ -461,7 +461,7 @@ const PROD_NOME = Object.fromEntries(PRODUTOS);
 // Preços do Guia de Vendas (pagamento: metade na aprovação da prévia, metade na entrega)
 const PRECOS = {
   cardapio: { valor: 250, max: 400, mensal: 60, prazo: "3 dias", para: "Lanchonetes, hamburguerias, pizzarias, docerias, marmitas" },
-  landing_page: { valor: 850, max: 1200, mensal: 120, prazo: "7 dias", para: "Advogados, dentistas, psicólogos, salões, oficinas, eletricistas" },
+  landing_page: { valor: 700, max: 1200, mensal: 120, prazo: "7 dias", para: "Advogados, dentistas, psicólogos, salões, oficinas, eletricistas" },
   site: { valor: 1500, max: 3000, mensal: 200, prazo: "15 dias", para: "Clínicas, agências, escolas, lojas" },
   insta_essencial: { valor: 350, max: 500, mensal: 250, mensal2: 400, prazo: "5 dias", para: "Quem não tem Instagram ou tem perfil parado", semAnual: true },
   insta_completo: { valor: 600, max: 900, mensal: 250, mensal2: 400, prazo: "a confirmar", para: "Quem quer o feed já montado", semAnual: true },
@@ -1027,7 +1027,7 @@ function vEquipe() {
           <div class="campo"><label for="vData">Data</label><input id="vData" type="date" value="${h}"></div>
         </div>
         <div class="grade2">
-          <div class="campo"><label for="vValor">Valor da venda (R$)</label><input id="vValor" type="number" min="0" step="0.01" inputmode="decimal" value="850"><span class="dica">Vem com o mínimo da faixa. Coloque o valor que foi fechado.</span></div>
+          <div class="campo"><label for="vValor">Valor da venda (R$)</label><input id="vValor" type="number" min="0" step="0.01" inputmode="decimal" value="700"><span class="dica">Vem com o mínimo da faixa. Coloque o valor que foi fechado.</span></div>
           <div class="campo"><label for="vMensal">Manutenção por mês (R$)</label><input id="vMensal" type="number" min="0" step="0.01" inputmode="decimal" value="120"><span class="dica">O 1º mês é grátis.</span></div>
         </div>
         <p class="erro" id="erroVenda" role="alert"></p>
