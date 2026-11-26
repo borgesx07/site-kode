@@ -460,16 +460,17 @@ const PRODUTOS = [["cardapio", "Cardápio digital"], ["landing_page", "Landing p
 const PROD_NOME = Object.fromEntries(PRODUTOS);
 // Preços do Guia de Vendas (pagamento: metade na aprovação da prévia, metade na entrega)
 const PRECOS = {
-  cardapio: { valor: 250, mensal: 60, prazo: "3 dias", para: "Lanchonetes, hamburguerias, pizzarias, docerias, marmitas" },
-  landing_page: { valor: 850, mensal: 120, prazo: "7 dias", para: "Advogados, dentistas, psicólogos, salões, oficinas, eletricistas" },
-  site: { valor: 1500, mensal: 200, prazo: "15 dias", para: "Clínicas, agências, escolas, lojas", aPartir: true },
-  insta_essencial: { valor: 350, mensal: 250, mensal2: 400, prazo: "5 dias", para: "Quem não tem Instagram ou tem perfil parado", semAnual: true },
-  insta_completo: { valor: 600, mensal: 250, mensal2: 400, prazo: "a confirmar", para: "Quem quer o feed já montado", semAnual: true },
+  cardapio: { valor: 250, max: 400, mensal: 60, prazo: "3 dias", para: "Lanchonetes, hamburguerias, pizzarias, docerias, marmitas" },
+  landing_page: { valor: 850, max: 1200, mensal: 120, prazo: "7 dias", para: "Advogados, dentistas, psicólogos, salões, oficinas, eletricistas" },
+  site: { valor: 1500, max: 3000, mensal: 200, prazo: "15 dias", para: "Clínicas, agências, escolas, lojas" },
+  insta_essencial: { valor: 350, max: 500, mensal: 250, mensal2: 400, prazo: "5 dias", para: "Quem não tem Instagram ou tem perfil parado", semAnual: true },
+  insta_completo: { valor: 600, max: 900, mensal: 250, mensal2: 400, prazo: "a confirmar", para: "Quem quer o feed já montado", semAnual: true },
 };
 const PRODUTO_DO_NICHO = { comida: "cardapio", liberal: "landing_page", beleza: "landing_page", servicos: "landing_page", outro: "landing_page" };
 const COMISSAO_PADRAO = 40;
 const MESES_PAGOS_NO_ANUAL = 10; // plano anual: paga 10 mensalidades e leva 12 meses
 function reais(n) { return brl(n).replace(",00", ""); }
+function faixa(p, f = 1) { return reais(p.valor * f) + " a " + reais(p.max * f); }
 
 const sb = window.supabase.createClient(SB_URL, SB_KEY);
 
@@ -882,27 +883,27 @@ const SEQUENCIA = [
   ["\"Já tenho Instagram\"", "objeção mais comum", "Faz sentido! O Instagram é ótimo pra mostrar o dia a dia. Só que quando alguém pesquisa no Google, é o site que aparece. O site é onde o cliente novo te acha, e o Instagram é onde ele te acompanha. Um ajuda o outro."],
   ["Último toque", "5 a 7 dias sem resposta", "Oi! Vou deixar a prévia da {negocio} guardada aqui. Se mais pra frente fizer sentido ter o site, é só me chamar. Valeu e sucesso!"],
   ["Instagram: primeira mensagem", "perfil parado ou sem Instagram", "Oi, tudo bem? Vi o Instagram da {negocio} e dá pra deixar ele com muito mais cara de marca: logo, cores, bio e posts no mesmo padrão.\n\nEu sou da Kode, a gente monta a identidade visual do perfil. Posso preparar uma prévia de como ficaria, sem compromisso?"],
-  ["Instagram: preços", "quando perguntarem o valor", "O pacote Essencial sai R$ 350: logo simples, cores, foto de perfil, bio, capas dos destaques e 3 posts de lançamento. O Completo sai R$ 600 e já deixa o feed montado, com mais 9 posts e um guia da identidade visual.\n\nÉ metade na aprovação da prévia e metade na entrega. Se quiser que a gente cuide do perfil depois, a manutenção é R$ 250 por mês (4 posts) ou R$ 400 por mês (8 posts, stories toda semana e relatório do mês)."],
+  ["Instagram: preços", "quando perguntarem o valor", "O pacote Essencial sai a partir de R$ 350: logo simples, cores, foto de perfil, bio, capas dos destaques e 3 posts de lançamento. O Completo sai a partir de R$ 600 e já deixa o feed montado, com mais 9 posts e um guia da identidade visual.\n\nÉ metade na aprovação da prévia e metade na entrega. Se quiser que a gente cuide do perfil depois, a manutenção é R$ 250 por mês (4 posts) ou R$ 400 por mês (8 posts, stories toda semana e relatório do mês)."],
 ];
 function preencher(t) {
   const n = S.msg.negocio.trim();
   const [vv, vm, va] = valoresMsg();
   return esc(t).replace(/\{negocio\}/g, n ? `<mark>${esc(n)}</mark>` : "<mark>[nome do negócio]</mark>").split("[VALOR]").join("<mark>" + vv + "</mark>").split("[MENSAL]").join("<mark>" + vm + "</mark>").split("[ANUAL]").join("<mark>" + va + "</mark>");
 }
-function valoresMsg() { const p = PRECOS[PRODUTO_DO_NICHO[S.msg.nicho]]; return [(p.aPartir ? "a partir de " : "") + reais(p.valor), reais(p.mensal), reais(p.mensal * MESES_PAGOS_NO_ANUAL)]; }
+function valoresMsg() { const p = PRECOS[PRODUTO_DO_NICHO[S.msg.nicho]]; return ["[" + faixa(p) + "]", reais(p.mensal), reais(p.mensal * MESES_PAGOS_NO_ANUAL)]; }
 function textoFinal(t) { const n = S.msg.negocio.trim() || "[nome do negócio]"; const [vv, vm, va] = valoresMsg(); return t.replace(/\{negocio\}/g, n).split("[VALOR]").join(vv).split("[MENSAL]").join(vm).split("[ANUAL]").join(va); }
 function tabelaPrecos() {
   const mensalTxt = (p) => reais(p.mensal) + (p.mensal2 ? " ou " + reais(p.mensal2) : "") + "/mês";
-  const comTxt = (p) => reais(p.valor * COMISSAO_PADRAO / 100) + " + " + reais(p.mensal * COMISSAO_PADRAO / 100) + (p.mensal2 ? " ou " + reais(p.mensal2 * COMISSAO_PADRAO / 100) : "") + "/mês";
+  const comTxt = (p) => faixa(p, COMISSAO_PADRAO / 100) + " + " + reais(p.mensal * COMISSAO_PADRAO / 100) + (p.mensal2 ? " ou " + reais(p.mensal2 * COMISSAO_PADRAO / 100) : "") + "/mês";
   return '<section class="painel"><div class="painel-topo"><h2>' + ic("carteira") + 'Tabela de preços</h2><span class="label">comissão de ' + COMISSAO_PADRAO + '%</span></div>'
     + '<div class="tabela-wrap"><table><thead><tr><th>Produto</th><th>Para quem</th><th class="d">Preço</th><th class="d">Prazo</th><th class="d">Manutenção</th><th class="d">Plano anual</th><th class="d">Sua comissão</th></tr></thead><tbody>'
-    + Object.entries(PRECOS).map(([k, p]) => '<tr><td><b>' + esc(PROD_NOME[k]) + '</b></td><td style="color:var(--muted)">' + esc(p.para) + '</td><td class="d num">' + (p.aPartir ? "a partir de " : "") + reais(p.valor) + '</td><td class="d num">' + p.prazo + '</td><td class="d num" style="white-space:normal">' + mensalTxt(p) + '</td><td class="d num">' + (p.semAnual ? "não tem" : reais(p.mensal * MESES_PAGOS_NO_ANUAL) + "/ano") + '</td><td class="d num" style="white-space:normal">' + comTxt(p) + '</td></tr>').join("")
-    + '</tbody></table></div><p class="nota">Pagamento: metade na aprovação da prévia e metade na entrega, sempre no Pix do Gabriel. O prazo conta a partir da entrada. O domínio .com.br é à parte, cerca de R$ 40 por ano. O 1º mês de manutenção é grátis. No plano anual, o cliente paga 10 mensalidades de uma vez e leva 12 meses, e a comissão de 40% vale sobre o valor pago. No Instagram, a manutenção é Básica (R$ 250/mês) ou Completa (R$ 400/mês), sem plano anual. Desconto, parcelamento diferente ou prazo especial só com autorização do Gabriel.</p></section>'
+    + Object.entries(PRECOS).map(([k, p]) => '<tr><td><b>' + esc(PROD_NOME[k]) + '</b></td><td style="color:var(--muted)">' + esc(p.para) + '</td><td class="d num" style="white-space:normal">' + faixa(p) + '</td><td class="d num">' + p.prazo + '</td><td class="d num" style="white-space:normal">' + mensalTxt(p) + '</td><td class="d num">' + (p.semAnual ? "não tem" : reais(p.mensal * MESES_PAGOS_NO_ANUAL) + "/ano") + '</td><td class="d num" style="white-space:normal">' + comTxt(p) + '</td></tr>').join("")
+    + '</tbody></table></div><p class="nota">Pagamento: metade na aprovação da prévia e metade na entrega, sempre no Pix do Gabriel. O prazo conta a partir da entrada. O domínio .com.br é à parte, cerca de R$ 40 por ano. O 1º mês de manutenção é grátis. No plano anual, o cliente paga 10 mensalidades de uma vez e leva 12 meses, e a comissão de 40% vale sobre o valor pago. No Instagram, a manutenção é Básica (R$ 250/mês) ou Completa (R$ 400/mês), sem plano anual. Você escolhe o preço dentro da faixa, conforme o tamanho do negócio e o que o cliente pede. Abaixo do mínimo, parcelamento diferente ou prazo especial só com autorização do Gabriel.</p></section>'
     + pacotesInstagram();
 }
 const PACOTES_INSTA = [
-  ["Essencial", "R$ 350", ["Logo simples e paleta de cores", "Foto de perfil e bio otimizada", "Capas dos destaques", "3 posts de lançamento"]],
-  ["Completo", "R$ 600", ["Tudo do Essencial", "Mais 9 posts para deixar o feed montado", "Guia rápido da identidade visual"]],
+  ["Essencial", "R$ 350 a R$ 500", ["Logo simples e paleta de cores", "Foto de perfil e bio otimizada", "Capas dos destaques", "3 posts de lançamento"]],
+  ["Completo", "R$ 600 a R$ 900", ["Tudo do Essencial", "Mais 9 posts para deixar o feed montado", "Guia rápido da identidade visual"]],
   ["Manutenção Básica", "R$ 250/mês", ["4 posts por mês seguindo a identidade da marca", "Stories quando tiver promoção ou novidade", "Legendas e hashtags prontas"]],
   ["Manutenção Completa", "R$ 400/mês", ["8 posts por mês seguindo a identidade da marca", "Stories semanais com promoções e novidades", "Legendas e hashtags prontas", "Atualização da bio, dos destaques e do link", "Calendário de postagens aprovado com o cliente", "Relatório simples do mês (seguidores e alcance)"]],
 ];
@@ -1026,7 +1027,7 @@ function vEquipe() {
           <div class="campo"><label for="vData">Data</label><input id="vData" type="date" value="${h}"></div>
         </div>
         <div class="grade2">
-          <div class="campo"><label for="vValor">Valor da venda (R$)</label><input id="vValor" type="number" min="0" step="0.01" inputmode="decimal" value="850"><span class="dica">Preenchido com a tabela. Mude se tiver negociado.</span></div>
+          <div class="campo"><label for="vValor">Valor da venda (R$)</label><input id="vValor" type="number" min="0" step="0.01" inputmode="decimal" value="850"><span class="dica">Vem com o mínimo da faixa. Coloque o valor que foi fechado.</span></div>
           <div class="campo"><label for="vMensal">Manutenção por mês (R$)</label><input id="vMensal" type="number" min="0" step="0.01" inputmode="decimal" value="120"><span class="dica">O 1º mês é grátis.</span></div>
         </div>
         <p class="erro" id="erroVenda" role="alert"></p>
